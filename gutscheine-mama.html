@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💐 Mama's Gutscheine</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose: #e8547a;
+    --rose-light: #fdf0f4;
+    --rose-dark: #c73a60;
+    --gold: #c9a84c;
+    --cream: #faf7f2;
+    --dark: #1a1118;
+    --muted: #7a6874;
+    --border: rgba(232,84,122,0.15);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif; background:var(--cream); color:var(--dark); min-height:100vh; }
+
+  /* FLOATING PETALS */
+  .petals-bg { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0; }
+  .petal {
+    position:absolute; font-size:1.4rem; opacity:0.13;
+    animation:floatPetal linear infinite;
+  }
+  @keyframes floatPetal {
+    0% { transform:translateY(-60px) rotate(0deg); opacity:0; }
+    10% { opacity:0.15; }
+    90% { opacity:0.1; }
+    100% { transform:translateY(110vh) rotate(720deg); opacity:0; }
+  }
+
+  /* HERO */
+  .mama-hero {
+    background:linear-gradient(135deg, #fdf0f4 0%, #fdf8ee 100%);
+    padding:4rem 2rem 3rem;
+    text-align:center;
+    border-bottom:1px solid var(--border);
+    position:relative;
+    z-index:1;
+  }
+  .hero-flower {
+    font-size:4rem; display:block; margin-bottom:1rem;
+    animation:sway 4s ease-in-out infinite;
+  }
+  @keyframes sway {
+    0%,100% { transform:rotate(-6deg); }
+    50% { transform:rotate(6deg); }
+  }
+  .mama-hero-title {
+    font-family:'Playfair Display',serif;
+    font-size:3rem; line-height:1.2; color:var(--dark); margin-bottom:0.6rem;
+  }
+  .mama-hero-title span { color:var(--rose); font-style:italic; }
+  .mama-hero-sub { color:var(--muted); font-size:1rem; line-height:1.6; }
+
+  /* GRID */
+  .vouchers-grid {
+    max-width:1000px; margin:0 auto;
+    padding:3rem 1.5rem;
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(290px, 1fr));
+    gap:1.75rem;
+    position:relative; z-index:1;
+  }
+
+  /* VOUCHER CARD */
+  .voucher-card {
+    background:white; border-radius:28px;
+    overflow:hidden;
+    box-shadow:0 8px 32px rgba(232,84,122,0.1), 0 2px 8px rgba(0,0,0,0.04);
+    border:1px solid var(--border);
+    cursor:pointer;
+    transition:all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    position:relative;
+  }
+  .voucher-card:hover {
+    transform:translateY(-10px) scale(1.02);
+    box-shadow:0 24px 60px rgba(232,84,122,0.25), 0 8px 20px rgba(0,0,0,0.08);
+  }
+  .voucher-card:hover .voucher-top::after { opacity:1; }
+
+  .voucher-top {
+    background:linear-gradient(140deg, var(--rose) 0%, #d44072 50%, var(--rose-dark) 100%);
+    padding:2.5rem 2rem;
+    text-align:center;
+    position:relative; overflow:hidden;
+  }
+  .voucher-top::before {
+    content:'';
+    position:absolute; inset:0;
+    background:radial-gradient(circle at 25% 40%, rgba(255,255,255,0.18) 0%, transparent 55%);
+  }
+  .voucher-top::after {
+    content:'';
+    position:absolute; inset:0;
+    background:radial-gradient(circle at 80% 70%, rgba(255,200,220,0.15) 0%, transparent 50%);
+    opacity:0; transition:opacity 0.3s;
+  }
+
+  .voucher-emoji {
+    font-size:4rem; display:block; margin-bottom:0.75rem;
+    position:relative; z-index:1;
+    filter:drop-shadow(0 4px 12px rgba(0,0,0,0.15));
+    transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .voucher-card:hover .voucher-emoji { transform:scale(1.15) rotate(-5deg); }
+
+  .voucher-title-text {
+    font-family:'Playfair Display',serif;
+    color:white; font-size:1.4rem;
+    position:relative; z-index:1;
+    text-shadow:0 2px 8px rgba(0,0,0,0.15);
+  }
+
+  /* Perforated edge */
+  .voucher-perforation {
+    display:flex; align-items:center;
+    height:28px; padding:0 8px;
+    background:white; position:relative;
+  }
+  .voucher-perforation::before,
+  .voucher-perforation::after {
+    content:''; position:absolute;
+    width:28px; height:28px; border-radius:50%;
+    background:var(--cream); top:-14px;
+    box-shadow:inset 0 0 0 1px var(--border);
+  }
+  .voucher-perforation::before { left:-14px; }
+  .voucher-perforation::after { right:-14px; }
+  .perf-line { flex:1; border-top:2px dashed rgba(232,84,122,0.2); }
+
+  .voucher-bottom { padding:1.5rem 1.75rem 1.75rem; }
+  .voucher-desc {
+    font-size:0.92rem; color:var(--muted);
+    line-height:1.7; margin-bottom:1.2rem; min-height:3.5rem;
+  }
+  .voucher-footer { display:flex; align-items:center; justify-content:space-between; }
+  .voucher-expiry { font-size:0.78rem; color:var(--muted); display:flex; align-items:center; gap:0.3rem; }
+  .voucher-uses {
+    background:linear-gradient(135deg, var(--rose-light), #fce8ef);
+    color:var(--rose-dark); padding:0.3rem 0.9rem;
+    border-radius:20px; font-size:0.82rem; font-weight:500;
+    border:1px solid rgba(232,84,122,0.2);
+  }
+
+  /* Redeem hint */
+  .redeem-hint {
+    text-align:center; margin-top:0.8rem;
+    font-size:0.78rem; color:rgba(232,84,122,0.5);
+    letter-spacing:0.05em; text-transform:uppercase;
+    opacity:0; transition:opacity 0.25s;
+  }
+  .voucher-card:hover .redeem-hint { opacity:1; }
+
+  /* EMPTY */
+  .empty-state {
+    grid-column:1/-1; text-align:center;
+    padding:5rem 2rem; color:var(--muted);
+  }
+  .empty-state-icon { font-size:4rem; margin-bottom:1.2rem; opacity:0.4; }
+
+  /* MODAL */
+  .modal-overlay {
+    position:fixed; inset:0;
+    background:rgba(26,17,24,0.65);
+    backdrop-filter:blur(6px);
+    z-index:200;
+    display:flex; align-items:center; justify-content:center;
+    opacity:0; pointer-events:none; transition:opacity 0.3s;
+  }
+  .modal-overlay.active { opacity:1; pointer-events:all; }
+
+  .modal {
+    background:white; border-radius:32px;
+    padding:3rem 2.5rem; max-width:400px; width:90%;
+    text-align:center;
+    transform:scale(0.75) translateY(30px);
+    transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    position:relative; overflow:hidden;
+  }
+  .modal::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:5px;
+    background:linear-gradient(90deg, var(--rose), var(--gold));
+  }
+  .modal-overlay.active .modal { transform:scale(1) translateY(0); }
+
+  .modal-emoji { font-size:4rem; margin-bottom:1rem; display:block; animation:pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.08); } }
+  .modal-title { font-family:'Playfair Display',serif; font-size:1.7rem; margin-bottom:0.6rem; }
+  .modal-desc { color:var(--muted); font-size:0.92rem; line-height:1.7; margin-bottom:2rem; }
+  .modal-btns { display:flex; gap:0.8rem; }
+  .modal-btn {
+    flex:1; padding:1rem; border-radius:16px; border:none;
+    cursor:pointer; font-family:'DM Sans',sans-serif;
+    font-size:0.95rem; font-weight:500; transition:all 0.2s;
+  }
+  .modal-btn.yes {
+    background:linear-gradient(135deg, var(--rose), var(--rose-dark)); color:white;
+  }
+  .modal-btn.yes:hover { transform:scale(1.04); box-shadow:0 8px 24px rgba(232,84,122,0.45); }
+  .modal-btn.no { background:var(--cream); color:var(--muted); border:1.5px solid var(--border); }
+  .modal-btn.no:hover { background:#f0eded; }
+
+  /* SUCCESS */
+  .success-overlay {
+    position:fixed; inset:0; z-index:300;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    pointer-events:none; opacity:0; transition:opacity 0.4s;
+  }
+  .success-overlay.active { opacity:1; }
+
+  .success-burst {
+    position:absolute; inset:0;
+    background:radial-gradient(circle at center,
+      rgba(232,84,122,0.97) 0%,
+      rgba(199,58,96,0.9) 35%,
+      rgba(232,84,122,0.7) 65%,
+      transparent 100%);
+    animation:burstIn 0.5s cubic-bezier(0.34,1.56,0.64,1) forwards;
+  }
+  @keyframes burstIn {
+    0% { transform:scale(0); opacity:0; }
+    100% { transform:scale(1); opacity:1; }
+  }
+
+  .success-content {
+    position:relative; z-index:2; text-align:center;
+    animation:popIn 0.6s 0.25s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  @keyframes popIn {
+    0% { transform:scale(0) rotate(-12deg); opacity:0; }
+    100% { transform:scale(1) rotate(0deg); opacity:1; }
+  }
+
+  .success-big-emoji {
+    font-size:8rem; display:block;
+    animation:bigWiggle 0.5s 0.5s ease-in-out;
+    filter:drop-shadow(0 12px 32px rgba(0,0,0,0.25));
+  }
+  @keyframes bigWiggle {
+    0%,100% { transform:rotate(0) scale(1); }
+    25% { transform:rotate(-15deg) scale(1.12); }
+    75% { transform:rotate(15deg) scale(1.12); }
+  }
+
+  .success-title {
+    font-family:'Playfair Display',serif; font-size:3rem;
+    color:white; text-shadow:0 4px 16px rgba(0,0,0,0.2);
+    margin:1rem 0 0.5rem;
+  }
+  .success-sub { color:rgba(255,255,255,0.88); font-size:1.15rem; }
+
+  .confetti-piece {
+    position:absolute; border-radius:2px;
+    animation:confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform:translateY(-120px) rotate(0deg); opacity:1; }
+    100% { transform:translateY(105vh) rotate(900deg); opacity:0; }
+  }
+
+  .heart-float {
+    position:absolute; animation:heartUp ease-out forwards;
+  }
+  @keyframes heartUp {
+    0% { transform:translateY(0) scale(0.4); opacity:1; }
+    100% { transform:translateY(-250px) scale(1.6); opacity:0; }
+  }
+
+  .toast {
+    position:fixed; bottom:2rem; left:50%;
+    transform:translateX(-50%) translateY(20px);
+    background:var(--dark); color:white;
+    padding:0.8rem 1.5rem; border-radius:30px;
+    font-size:0.9rem; z-index:400; opacity:0;
+    transition:all 0.3s; white-space:nowrap;
+  }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="petals-bg" id="petals"></div>
+
+<div class="mama-hero">
+  <span class="hero-flower">🌸</span>
+  <h1 class="mama-hero-title">Deine <span>Gutscheine</span> 💕</h1>
+  <p class="mama-hero-sub">Alles für dich, Mama —<br>du verdienst das Allerbeste der Welt</p>
+</div>
+
+<div class="vouchers-grid" id="vouchers-grid"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <span class="modal-emoji" id="modal-emoji">💐</span>
+    <h2 class="modal-title" id="modal-title">Gutschein einlösen?</h2>
+    <p class="modal-desc" id="modal-desc"></p>
+    <div class="modal-btns">
+      <button class="modal-btn no" onclick="closeModal()">Noch nicht</button>
+      <button class="modal-btn yes" onclick="confirmRedeem()">Ja, jetzt! 🎉</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div class="success-overlay" id="success-overlay">
+  <div class="success-burst"></div>
+  <div class="success-content">
+    <span class="success-big-emoji" id="success-emoji">💐</span>
+    <h2 class="success-title">Eingelöst! 🎊</h2>
+    <p class="success-sub">Genieße deinen Gutschein, Mama!</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let vouchers = JSON.parse(localStorage.getItem('muttertag_vouchers') || '[]');
+let pendingRedeemId = null;
+
+function save() {
+  localStorage.setItem('muttertag_vouchers', JSON.stringify(vouchers));
+}
+
+// ── PETALS ────────────────────────────────────────────────────────
+(function() {
+  const bg = document.getElementById('petals');
+  const symbols = ['🌸','🌺','🌹','💮','🌷','💕'];
+  for (let i = 0; i < 22; i++) {
+    const el = document.createElement('div');
+    el.className = 'petal';
+    el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    el.style.left = Math.random() * 100 + '%';
+    el.style.fontSize = (0.8 + Math.random() * 1) + 'rem';
+    el.style.animationDuration = (14 + Math.random() * 20) + 's';
+    el.style.animationDelay = -(Math.random() * 25) + 's';
+    bg.appendChild(el);
+  }
+})();
+
+// ── RENDER ────────────────────────────────────────────────────────
+function renderVouchers() {
+  vouchers = JSON.parse(localStorage.getItem('muttertag_vouchers') || '[]');
+  const grid = document.getElementById('vouchers-grid');
+  const now = new Date();
+
+  const visible = vouchers.filter(v => {
+    if (v.used >= v.qty) return false;
+    if (!v.forever && v.date) {
+      if (now > new Date(v.date + 'T23:59:59')) return false;
+    }
+    return true;
+  });
+
+  if (!visible.length) {
+    grid.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-state-icon">🌸</div>
+        <p style="font-family:'Playfair Display',serif;font-size:1.4rem;margin-bottom:0.5rem;color:var(--dark)">Keine Gutscheine verfügbar</p>
+        <p style="font-size:0.95rem">Schau bald wieder vorbei! 💕</p>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = visible.map(v => {
+    const remaining = v.qty - v.used;
+    return `
+    <div class="voucher-card" onclick="openModal('${v.id}')">
+      <div class="voucher-top">
+        <span class="voucher-emoji">${v.emoji}</span>
+        <div class="voucher-title-text">${esc(v.title)}</div>
+      </div>
+      <div class="voucher-perforation"><div class="perf-line"></div></div>
+      <div class="voucher-bottom">
+        <p class="voucher-desc">${esc(v.desc) || '<em style="opacity:0.4">Kein Text</em>'}</p>
+        <div class="voucher-footer">
+          <span class="voucher-expiry">
+            ${v.forever ? '♾️ Gültig für immer' : '📅 Bis ' + formatDate(v.date)}
+          </span>
+          <span class="voucher-uses">${remaining}× einlösbar</span>
+        </div>
+        <p class="redeem-hint">Antippen zum Einlösen ✨</p>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── MODAL ─────────────────────────────────────────────────────────
+function openModal(id) {
+  const v = vouchers.find(x => x.id === id);
+  if (!v) return;
+  pendingRedeemId = id;
+  document.getElementById('modal-emoji').textContent = v.emoji;
+  document.getElementById('modal-title').textContent = v.title;
+  document.getElementById('modal-desc').textContent =
+    (v.desc ? v.desc + '\n\n' : '') +
+    'Noch ' + (v.qty - v.used) + '× einlösbar. Möchtest du ihn jetzt einlösen?';
+  document.getElementById('modal-overlay').classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('active');
+  pendingRedeemId = null;
+}
+
+function confirmRedeem() {
+  const v = vouchers.find(x => x.id === pendingRedeemId);
+  if (!v) return;
+  v.used++;
+  save();
+  closeModal();
+  triggerSuccess(v.emoji);
+  setTimeout(() => renderVouchers(), 2800);
+}
+
+// ── SUCCESS ───────────────────────────────────────────────────────
+function triggerSuccess(emoji) {
+  document.getElementById('success-emoji').textContent = emoji;
+  const overlay = document.getElementById('success-overlay');
+  overlay.classList.add('active');
+  overlay.style.pointerEvents = 'all';
+  spawnConfetti();
+  spawnHearts();
+  setTimeout(() => {
+    overlay.classList.remove('active');
+    overlay.style.pointerEvents = 'none';
+    overlay.querySelectorAll('.confetti-piece').forEach(e => e.remove());
+  }, 3000);
+}
+
+function spawnConfetti() {
+  const overlay = document.getElementById('success-overlay');
+  const colors = ['#e8547a','#c9a84c','#f4c0d1','#ffffff','#fde68a','#a8e6cf'];
+  for (let i = 0; i < 80; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti-piece';
+    c.style.left = Math.random() * 100 + '%';
+    c.style.top = '-20px';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.width = (5 + Math.random() * 10) + 'px';
+    c.style.height = (5 + Math.random() * 10) + 'px';
+    c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    c.style.animationDuration = (1 + Math.random() * 1.5) + 's';
+    c.style.animationDelay = (Math.random() * 0.9) + 's';
+    overlay.appendChild(c);
+  }
+}
+
+function spawnHearts() {
+  const overlay = document.getElementById('success-overlay');
+  const icons = ['❤️','💕','🌸','💖','🌺','✨'];
+  for (let i = 0; i < 16; i++) {
+    const h = document.createElement('div');
+    h.className = 'heart-float';
+    h.textContent = icons[Math.floor(Math.random() * icons.length)];
+    h.style.left = (10 + Math.random() * 80) + '%';
+    h.style.bottom = (5 + Math.random() * 25) + '%';
+    h.style.fontSize = (1 + Math.random() * 1.8) + 'rem';
+    h.style.animationDuration = (1 + Math.random() * 0.8) + 's';
+    h.style.animationDelay = (Math.random() * 0.6) + 's';
+    overlay.appendChild(h);
+    setTimeout(() => h.remove(), 2800);
+  }
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────
+function formatDate(dateStr) {
+  if (!dateStr) return '';
+  return new Date(dateStr + 'T12:00:00').toLocaleDateString('de-AT', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+function esc(str) {
+  return (str || '')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/\n/g,'<br>');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+document.getElementById('modal-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// Poll for updates every 5s (in case creator adds vouchers in another tab)
+renderVouchers();
+setInterval(renderVouchers, 5000);
+</script>
+</body>
+</html>

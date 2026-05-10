@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✏️ Gutscheine erstellen</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose: #e8547a;
+    --rose-light: #fdf0f4;
+    --rose-dark: #c73a60;
+    --gold: #c9a84c;
+    --cream: #faf7f2;
+    --dark: #1a1118;
+    --muted: #7a6874;
+    --border: rgba(232,84,122,0.15);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif; background:var(--cream); color:var(--dark); min-height:100vh; }
+
+  .header {
+    background:white; border-bottom:1px solid var(--border);
+    padding:1rem 2rem; display:flex; align-items:center; justify-content:space-between;
+    position:sticky; top:0; z-index:50;
+  }
+  .header-logo { font-family:'Playfair Display',serif; font-size:1.3rem; color:var(--rose); }
+  .header-link {
+    font-size:0.85rem; color:var(--muted);
+    background:none; border:1.5px solid var(--border);
+    padding:0.3rem 0.9rem; border-radius:20px; cursor:pointer;
+    transition:all 0.2s; text-decoration:none;
+  }
+  .header-link:hover { border-color:var(--rose); color:var(--rose); }
+
+  .main { max-width:720px; margin:0 auto; padding:2.5rem 1.5rem; }
+
+  .page-title { font-family:'Playfair Display',serif; font-size:2rem; margin-bottom:0.4rem; }
+  .page-subtitle { color:var(--muted); margin-bottom:2rem; }
+
+  .create-form {
+    background:white; border-radius:24px; padding:2rem;
+    box-shadow:0 4px 24px rgba(0,0,0,0.05); border:1px solid var(--border);
+  }
+
+  .form-group { margin-bottom:1.4rem; }
+  .form-label {
+    display:block; font-size:0.85rem; font-weight:500;
+    color:var(--muted); margin-bottom:0.5rem;
+    text-transform:uppercase; letter-spacing:0.06em;
+  }
+  .form-input, .form-textarea {
+    width:100%; padding:0.85rem 1rem;
+    border:1.5px solid #ede0e6; border-radius:12px;
+    font-family:'DM Sans',sans-serif; font-size:1rem;
+    color:var(--dark); background:var(--cream);
+    transition:border-color 0.2s; outline:none;
+  }
+  .form-input:focus, .form-textarea:focus { border-color:var(--rose); background:white; }
+  .form-textarea { resize:vertical; min-height:100px; }
+
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+
+  .forever-toggle {
+    display:inline-flex; align-items:center; gap:0.5rem;
+    padding:0.85rem 1rem; background:var(--rose-light);
+    border-radius:12px; cursor:pointer; font-size:0.9rem;
+    color:var(--rose-dark); font-weight:500; user-select:none;
+    border:1.5px solid var(--border); transition:all 0.2s; margin-top:0.75rem;
+  }
+  .forever-toggle.active { background:var(--rose); color:white; border-color:var(--rose); }
+  .forever-toggle input { display:none; }
+
+  .qty-input {
+    display:flex; align-items:center;
+    border:1.5px solid #ede0e6; border-radius:12px;
+    overflow:hidden; background:var(--cream);
+  }
+  .qty-btn {
+    width:44px; height:44px; background:none; border:none;
+    font-size:1.4rem; cursor:pointer; color:var(--rose);
+    transition:background 0.15s; display:flex; align-items:center; justify-content:center;
+  }
+  .qty-btn:hover { background:var(--rose-light); }
+  .qty-num {
+    flex:1; text-align:center; font-size:1.1rem; font-weight:500;
+    border:none; background:transparent; width:40px;
+    font-family:'DM Sans',sans-serif;
+  }
+  .qty-num:focus { outline:none; }
+
+  .emoji-picker { display:flex; gap:0.5rem; flex-wrap:wrap; }
+  .emoji-opt {
+    width:44px; height:44px; border-radius:10px;
+    border:1.5px solid #ede0e6; background:var(--cream);
+    font-size:1.4rem; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition:all 0.15s;
+  }
+  .emoji-opt:hover { border-color:var(--rose); transform:scale(1.1); }
+  .emoji-opt.selected { border-color:var(--rose); background:var(--rose-light); transform:scale(1.08); }
+
+  .submit-btn {
+    width:100%; padding:1rem;
+    background:linear-gradient(135deg, var(--rose), var(--rose-dark));
+    color:white; border:none; border-radius:14px;
+    font-size:1rem; font-weight:500; font-family:'DM Sans',sans-serif;
+    cursor:pointer; transition:all 0.25s; margin-top:0.5rem;
+  }
+  .submit-btn:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(232,84,122,0.35); }
+  .submit-btn:active { transform:translateY(0); }
+
+  .created-list { margin-top:2.5rem; }
+  .created-title { font-family:'Playfair Display',serif; font-size:1.3rem; margin-bottom:1rem; }
+
+  .admin-card {
+    background:white; border-radius:16px; padding:1rem 1.25rem;
+    border:1px solid var(--border); display:flex; align-items:center;
+    gap:1rem; margin-bottom:0.75rem;
+  }
+  .admin-card-emoji { font-size:2rem; }
+  .admin-card-info { flex:1; }
+  .admin-card-title { font-weight:500; margin-bottom:0.15rem; }
+  .admin-card-meta { font-size:0.8rem; color:var(--muted); }
+  .admin-card-count {
+    background:var(--rose-light); color:var(--rose-dark);
+    padding:0.3rem 0.7rem; border-radius:20px; font-size:0.85rem; font-weight:500;
+  }
+  .admin-delete-btn {
+    background:none; border:none; cursor:pointer;
+    color:#ccc; font-size:1.2rem; padding:0.3rem;
+    border-radius:8px; transition:all 0.15s;
+  }
+  .admin-delete-btn:hover { color:#e24b4a; background:#fef2f2; }
+
+  .toast {
+    position:fixed; bottom:2rem; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--dark); color:white; padding:0.8rem 1.5rem;
+    border-radius:30px; font-size:0.9rem; z-index:400;
+    opacity:0; transition:all 0.3s; white-space:nowrap;
+  }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-logo">✏️ Gutscheine erstellen</div>
+  <a class="header-link" href="gutscheine-mama.html">💐 Mama's Ansicht →</a>
+</header>
+
+<div class="main">
+  <h1 class="page-title">✨ Neuer Gutschein</h1>
+  <p class="page-subtitle">Erstelle einen liebevollen Gutschein für Mama</p>
+
+  <div class="create-form">
+    <div class="form-group">
+      <label class="form-label">Symbol wählen</label>
+      <div class="emoji-picker" id="emoji-picker">
+        <div class="emoji-opt selected" data-emoji="💐" onclick="selectEmoji(this)">💐</div>
+        <div class="emoji-opt" data-emoji="🌹" onclick="selectEmoji(this)">🌹</div>
+        <div class="emoji-opt" data-emoji="❤️" onclick="selectEmoji(this)">❤️</div>
+        <div class="emoji-opt" data-emoji="🫂" onclick="selectEmoji(this)">🫂</div>
+        <div class="emoji-opt" data-emoji="☕" onclick="selectEmoji(this)">☕</div>
+        <div class="emoji-opt" data-emoji="🍰" onclick="selectEmoji(this)">🍰</div>
+        <div class="emoji-opt" data-emoji="🛁" onclick="selectEmoji(this)">🛁</div>
+        <div class="emoji-opt" data-emoji="🎬" onclick="selectEmoji(this)">🎬</div>
+        <div class="emoji-opt" data-emoji="🌿" onclick="selectEmoji(this)">🌿</div>
+        <div class="emoji-opt" data-emoji="🧁" onclick="selectEmoji(this)">🧁</div>
+        <div class="emoji-opt" data-emoji="🎵" onclick="selectEmoji(this)">🎵</div>
+        <div class="emoji-opt" data-emoji="🌟" onclick="selectEmoji(this)">🌟</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Titel</label>
+      <input class="form-input" id="v-title" type="text" placeholder="z.B. Eine große Umarmung" maxlength="50">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Beschreibung</label>
+      <textarea class="form-textarea" id="v-desc" placeholder="Was steckt hinter diesem Gutschein? Was bekommt Mama?"></textarea>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Anzahl der Gutscheine</label>
+        <div class="qty-input">
+          <button class="qty-btn" onclick="changeQty(-1)">−</button>
+          <input class="qty-num" id="v-qty" type="number" value="1" min="1" max="99">
+          <button class="qty-btn" onclick="changeQty(1)">+</button>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Ablaufdatum</label>
+        <input class="form-input" id="v-date" type="date">
+      </div>
+    </div>
+
+    <label class="forever-toggle" id="forever-toggle" onclick="toggleForever()">
+      <input type="checkbox" id="v-forever">
+      ♾️ Kein Ablaufdatum
+    </label>
+
+    <button class="submit-btn" onclick="createVoucher()">
+      💝 Gutschein erstellen
+    </button>
+  </div>
+
+  <div class="created-list">
+    <h2 class="created-title">Erstellte Gutscheine</h2>
+    <div id="admin-list"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let vouchers = JSON.parse(localStorage.getItem('muttertag_vouchers') || '[]');
+let selectedEmoji = '💐';
+let foreverMode = false;
+
+function save() {
+  localStorage.setItem('muttertag_vouchers', JSON.stringify(vouchers));
+}
+
+// Set today as min date
+(function() {
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('v-date').min = today;
+})();
+
+function selectEmoji(el) {
+  document.querySelectorAll('.emoji-opt').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedEmoji = el.dataset.emoji;
+}
+
+function changeQty(delta) {
+  const inp = document.getElementById('v-qty');
+  let val = parseInt(inp.value) || 1;
+  val = Math.max(1, Math.min(99, val + delta));
+  inp.value = val;
+}
+
+function toggleForever() {
+  foreverMode = !foreverMode;
+  document.getElementById('forever-toggle').classList.toggle('active', foreverMode);
+  const dateInp = document.getElementById('v-date');
+  dateInp.disabled = foreverMode;
+  if (foreverMode) dateInp.value = '';
+}
+
+function createVoucher() {
+  const title = document.getElementById('v-title').value.trim();
+  const desc = document.getElementById('v-desc').value.trim();
+  const qty = parseInt(document.getElementById('v-qty').value) || 1;
+  const date = document.getElementById('v-date').value;
+
+  if (!title) { showToast('⚠️ Bitte gib einen Titel ein'); return; }
+  if (!foreverMode && !date) { showToast('⚠️ Bitte Ablaufdatum wählen oder "Kein Ablaufdatum" aktivieren'); return; }
+
+  vouchers.push({
+    id: Date.now().toString(),
+    emoji: selectedEmoji,
+    title, desc, qty, used: 0,
+    forever: foreverMode,
+    date: foreverMode ? null : date,
+    created: new Date().toISOString()
+  });
+
+  save();
+  renderAdminList();
+
+  document.getElementById('v-title').value = '';
+  document.getElementById('v-desc').value = '';
+  document.getElementById('v-qty').value = '1';
+  document.getElementById('v-date').value = '';
+  if (foreverMode) toggleForever();
+
+  showToast('✅ Gutschein erstellt!');
+}
+
+function deleteVoucher(id) {
+  if (!confirm('Wirklich löschen?')) return;
+  vouchers = vouchers.filter(v => v.id !== id);
+  save();
+  renderAdminList();
+}
+
+function renderAdminList() {
+  const el = document.getElementById('admin-list');
+  if (!vouchers.length) {
+    el.innerHTML = '<p style="color:var(--muted);font-size:0.9rem">Noch keine Gutscheine erstellt.</p>';
+    return;
+  }
+  el.innerHTML = vouchers.map(v => `
+    <div class="admin-card">
+      <span class="admin-card-emoji">${v.emoji}</span>
+      <div class="admin-card-info">
+        <div class="admin-card-title">${esc(v.title)}</div>
+        <div class="admin-card-meta">
+          ${v.forever ? '♾️ Kein Ablaufdatum' : '📅 bis ' + formatDate(v.date)}
+          &nbsp;·&nbsp; ${v.used}/${v.qty} eingelöst
+        </div>
+      </div>
+      <span class="admin-card-count">${v.qty - v.used} übrig</span>
+      <button class="admin-delete-btn" onclick="deleteVoucher('${v.id}')" title="Löschen">✕</button>
+    </div>
+  `).join('');
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return '';
+  return new Date(dateStr + 'T12:00:00').toLocaleDateString('de-AT', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+function esc(str) {
+  return (str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+renderAdminList();
+</script>
+</body>
+</html>
